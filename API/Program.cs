@@ -7,7 +7,7 @@ builder.Services.AddDbContext<AppDataContext>();
 
 var app = builder.Build();
 
-app.MapGet("/", () => "COLOQUE O SEU NOME");
+app.MapGet("/", () => "Osmar Cardoso Lopes Filho");
 
 //ENDPOINTS DE CHAMADO
 //GET: http://localhost:5000/api/chamado/listar
@@ -31,19 +31,58 @@ app.MapPost("/api/chamado/cadastrar", ([FromServices] AppDataContext ctx, [FromB
 //PATCH: http://localhost:5000/api/chamado/alterar/{id}
 app.MapPatch("/api/chamado/alterar/{id}", ([FromServices] AppDataContext ctx, [FromRoute] int id) =>
 {
-    //Implementar a alteração do status do chamado
+    var chamado = ctx.Chamados.Find(id);
+    if (chamado == null)
+    {
+        return Results.NotFound("Id fornecido não encontrado");
+    }
+
+    switch (chamado.Status)
+    {
+        case ("Aberto"):
+        {
+            chamado.Status = "Em atendimento";
+            break;
+        }
+        case ("Em atendimento"):
+        {
+            chamado.Status = "Resolvido";
+            break;
+        }
+    }
+
+    ctx.SaveChanges();
+
+    return Results.Ok("Chamado atualizado");
 });
 
 //GET: http://localhost:5000/api/chamado/naoresolvidos
 app.MapGet("/api/chamado/naoresolvidos", ([FromServices] AppDataContext ctx) =>
 {
-    //Implementar a listagem dos chamados não resolvidos
+    var chamadosAbertos = ctx.Chamados.Where((Chamado c) =>
+            c.Status == "Aberto" || c.Status == "Em atendimento"
+            );
+
+    if (chamadosAbertos.Any())
+    {
+        return Results.Ok(chamadosAbertos.ToList());
+    }
+    return Results.NotFound("Nenhum chamado encontrado");
+
 });
 
 //GET: http://localhost:5000/api/chamado/resolvidos
 app.MapGet("/api/chamado/resolvidos", ([FromServices] AppDataContext ctx) =>
 {
-    //Implementar a listagem dos chamados resolvidos
+  var chamadosFechados = ctx.Chamados.Where((Chamado c) =>
+            c.Status == "Resolvido"
+            );
+
+    if (chamadosFechados.Any())
+    {
+        return Results.Ok(chamadosFechados.ToList());
+    }
+    return Results.NotFound("Nenhum chamado encontrado");
 });
 
 app.Run();
