@@ -4,6 +4,16 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDataContext>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsAny", policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -85,4 +95,5 @@ app.MapGet("/api/chamado/resolvidos", ([FromServices] AppDataContext ctx) =>
     return Results.NotFound("Nenhum chamado encontrado");
 });
 
+app.UseCors("CorsAny");
 app.Run();

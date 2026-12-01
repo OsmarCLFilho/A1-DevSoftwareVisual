@@ -23,6 +23,8 @@ function CadastroChamado() {
 
     return (
         <div>
+            <h2>Chamados</h2>
+
             <form onSubmit={onSubmit}>
                 <label>Descrição</label>
                 <textarea

@@ -16,6 +16,23 @@ function ListaChamados() {
             })
     }, []);
 
+    const promote = (id: number) => {
+        setCarregando(true)
+
+        fetch(`${base_url}/chamado/alterar/${id}`,
+            {
+                method: "PATCH"
+            }
+        )
+            .then(() =>
+                fetch(`${base_url}/chamado/listar`))
+            .then(resposta => resposta.json())
+            .then(dados => {
+                setChamados(dados);
+                setCarregando(false);
+            })
+    }
+
     return (
         <div>
             <h2>Chamados</h2>
@@ -27,6 +44,12 @@ function ListaChamados() {
                     <p>Id: {c.id}</p>
                     <p>Status: {c.status}</p>
                     <p>Descrição: {c.descricao}</p>
+                    <button
+                        type="button"
+                        onClick={() => promote(c.id)}
+                    >
+                        Promover
+                    </button>
                 </div>
             ))}
         </div>
